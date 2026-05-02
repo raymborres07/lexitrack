@@ -270,19 +270,50 @@ fun DailyWordsScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 } else {
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    Column(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         progress.usage.forEach { usage ->
-                            AssistChip(
-                                onClick = {
-                                    repository.removeTargetWord(usage.word)
-                                    refresh()
-                                    syncTodayTargets()
-                                },
-                                label = { Text("${usage.word} (${usage.count})") }
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "${usage.word} (${usage.count})",
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    fontWeight = FontWeight.Medium
+                                )
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Button(
+                                        onClick = {
+                                            val matches = repository.recordTextUsage(usage.word, "Speech")
+                                            refresh()
+                                            if (matches.isNotEmpty()) {
+                                                scope.launch {
+                                                    repository.syncPendingUsageEvents()
+                                                    repository.uploadToSupabase(matches, "Speech")
+                                                    refreshCloudState()
+                                                }
+                                            }
+                                        }
+                                    ) {
+                                        Text("I spoke this")
+                                    }
+                                    TextButton(
+                                        onClick = {
+                                            repository.removeTargetWord(usage.word)
+                                            refresh()
+                                            syncTodayTargets()
+                                        }
+                                    ) {
+                                        Text("Remove")
+                                    }
+                                }
+                            }
                         }
                     }
                 }
