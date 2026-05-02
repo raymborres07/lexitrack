@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">LexiTrack</string>
+    <string name="accessibility_service_description">LexiTrack checks typed text for your chosen target words to track daily vocabulary progress. It stores only matched target words, counts, and timestamps.</string>
+</resources>
